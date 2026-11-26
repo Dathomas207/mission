@@ -1,0 +1,19 @@
+name: Keep the game awake
+on:
+  push:
+    branches: [keepalive]
+  workflow_dispatch:
+concurrency:
+  group: keepalive
+  cancel-in-progress: true
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: Ping the game every 4 minutes for about 5.5 hours
+        run: |
+          for i in $(seq 1 85); do
+            curl -s -o /dev/null -m 90 -w "%{http_code}\n" https://mission-j92l.onrender.com/healthz || true
+            sleep 240
+          done

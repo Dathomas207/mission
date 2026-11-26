@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Thanksgiving Secret Missions</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=DM+Sans:wght@400;500;700&display=swap"><style>
+:root{
+  /* Layout: one narrow column, a single "case file" card per screen on a dark pine table. */
+  --pine:#10241d;
+  --pine-2:#1a3a2f;
+  --file:#f1e6c8;
+  --ink:#1d1a14;
+  --cranberry:#b3243a;
+  --gold:#e3aa2c;
+  --muted:#9fb5aa;
+  --display:"Special Elite","Courier New",monospace;
+  --body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--pine);color:#fff;font-family:var(--body);font-size:17px;line-height:1.45}
+#root{min-height:100%;max-width:560px;margin:0 auto;padding:28px 18px 40px;display:flex;flex-direction:column;gap:20px}
+.eyebrow{font-family:var(--display);color:var(--gold);letter-spacing:.14em;text-transform:uppercase;font-size:13px;margin:0}
+h1{font-family:var(--display);font-weight:400;font-size:34px;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-family:var(--display);font-weight:400;font-size:24px;line-height:1.2;margin:0;text-wrap:balance}
+p{margin:0}
+.lead{color:var(--muted)}
+.file{background:var(--file);color:var(--ink);border-radius:6px;padding:22px 20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);position:relative}
+.file .tab{font-family:var(--display);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cranberry);border:2px solid var(--cranberry);border-radius:3px;padding:3px 8px 1px;align-self:flex-start;transform:rotate(-2deg)}
+.mission{font-family:var(--display);font-size:24px;line-height:1.3}
+.rules{font-size:15px;border-top:1px dashed rgba(29,26,20,.4);padding-top:12px;display:flex;flex-direction:column;gap:4px}
+label{font-weight:700;font-size:15px}
+input[type=text],input[type=number]{width:100%;font:inherit;font-size:20px;padding:13px 14px;border:2px solid var(--ink);border-radius:4px;background:#fffaf0;color:var(--ink)}
+button{font:inherit;font-weight:700;border:0;border-radius:4px;padding:14px 18px;cursor:pointer;min-height:50px}
+button:disabled,input:disabled{opacity:.55;cursor:default}
+.primary{background:var(--cranberry);color:#fff}
+.dark{background:var(--ink);color:var(--file)}
+.ghost{background:transparent;color:#fff;border:2px solid var(--pine-2)}
+.gold{background:var(--gold);color:var(--ink)}
+.link{background:none;color:var(--muted);text-decoration:underline;font-weight:400;padding:8px;min-height:0;align-self:flex-start}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>button{flex:1 1 150px}
+.err{color:var(--cranberry);font-weight:700;font-size:15px}
+.count{color:var(--muted);font-size:15px}
+.spacer{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:var(--file);color:var(--ink);text-align:left;padding:14px;display:flex;flex-direction:column;gap:8px;min-height:104px;font-weight:400;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.card .who{font-family:var(--display);font-size:21px;overflow-wrap:anywhere}
+.card .hint{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--cranberry);font-weight:700}
+.card .what{font-size:16px;line-height:1.35;display:none}
+.card .cscore{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.card.seen{background:var(--cranberry);color:#fff}
+.card.seen .hint,.card.seen .mlabel{color:var(--gold)}
+.card.open{grid-column:1/-1;outline:3px solid var(--gold)}
+.card.open .what{display:block;font-family:var(--display);font-size:21px}
+.card.open .hint{display:none}
+
+.srow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px dashed rgba(29,26,20,.35);padding:8px 0}
+.sname{font-family:var(--display);font-size:20px}
+.spts{font-family:var(--display);font-size:24px;font-variant-numeric:tabular-nums;color:var(--cranberry)}
+.snone{font-size:14px;opacity:.65}
+.mblock{display:flex;flex-direction:column;gap:6px}
+.mlabel{font-family:var(--display);font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--cranberry);font-weight:400;display:block}
+.mtext{font-size:18px;line-height:1.45;display:block}
+select,textarea{width:100%;font:inherit;padding:12px;border:2px solid var(--ink);border-radius:4px;background:#fffaf0;color:var(--ink)}
+textarea{resize:vertical}
+.card.open .what{display:flex;flex-direction:column;gap:8px;font-family:var(--body)}
+@media (prefers-reduced-motion:no-preference){.file{animation:drop .25s ease-out}@keyframes drop{from{transform:translateY(8px)}to{transform:none}}}
+</style></head><body><div id="root"></div><script>
+(function(){
+'use strict';
+var DEFAULTS=[["Daniel", "Convince Cathy and Scott that you have taken up a ridiculous new hobby, like competitive birdwatching or curling. Get them to ask at least three follow-up questions in front of other family members, and keep a straight face the whole time.", "Get someone to taste two identical drinks and tell you which one they like better."], ["Addison", "Get Cathy and Scott to settle a completely made-up argument about the correct way to load a dishwasher. Bring it up in front of other family members and get each of them to pick a side out loud.", "Convince someone to reload part of the dishwasher \"the right way\" after dinner."], ["Moore", "Get Cathy or Scott to tell the same family story twice by acting like you missed it the first time. The second telling has to happen in front of other family members, ideally at the dinner table.", "Get a different family member to add their own version of that story."], ["Adelle", "Get Cathy and Scott to give you step-by-step advice on a dish you have no plan to ever make. Take notes in front of them and ask at least two follow-up questions so it sounds like a real plan.", "Get someone to smell a spice from the cabinet and guess what it is."], ["Pete", "Start a fabricated trivia dispute, such as whether a sweet potato is really a potato, and get Cathy and Scott to take opposite sides. Do it in front of other family members and make it sound like you truly need an answer.", "Get someone to look it up on their phone and read the answer out loud."], ["Hayes", "Get Cathy and Scott to help you choose between two ridiculous names for a pet you do not have and are not getting. Bring it up in front of other family members and get a firm vote from each of them.", "Get someone to suggest a third name."], ["Dale", "Get Cathy and Scott to weigh in on a fabricated plan to deep-fry next year's turkey in the driveway. Bring it up in front of other family members, ideally at the dinner table, and get a clear verdict from each of them.", "Get someone to volunteer to help you do it."], ["Cooper", "Get Cathy and Scott to explain the rules of a card game or board game you already know well. Ask at least three very basic questions and act like it is all new to you.", "Convince someone to play one round with you, then lose on purpose."], ["Sarah", "Get Cathy and Scott to each describe the best Thanksgiving they remember, then get them to disagree about which year it was. It has to happen in front of other family members.", "Get someone to pull up an old photo as proof."], ["Martha", "Convince Cathy and Scott that you are seriously planning a ridiculous themed holiday card this year. Get costume or pose suggestions from both of them in front of other family members.", "Get someone to pose for a test photo."]];
+var LS='thanksgiving-missions-v3';
+var OFFLINE='Could not reach the game server. Check your connection and try again.';
+var root=document.getElementById('root');
+var screen='';
+function norm(x){
+  var o={missions:{},scores:{}};
+  if(x&&typeof x==='object'){['missions','scores'].forEach(function(k){
+    if(x[k]&&typeof x[k]==='object'){Object.keys(x[k]).forEach(function(n){var v=x[k][n];if(v&&typeof v==='object')o[k][n]=v;});}
+  });}
+  return o;
+}
+var state={missions:{},scores:{}};
+try{state=norm(JSON.parse(localStorage.getItem(LS)||'null'));}catch(e){}
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
+function mergeIn(x){
+  x=norm(x);
+  ['missions','scores'].forEach(function(k){Object.keys(x[k]).forEach(function(n){
+    if(!state[k][n]||(+x[k][n].at||0)>(+state[k][n].at||0))state[k][n]=x[k][n];
+  });});
+}
+function sync(){
+  return fetch('/api/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(state)})
+    .then(function(r){if(!r.ok)throw new Error('bad');return r.json();})
+    .then(function(s){mergeIn(s);saveLocal();return true;})
+    .catch(function(){return false;});
+}
+var ready=sync();
+
+function roster(){
+  return DEFAULTS.map(function(d){
+    var o=state.missions[d[0]];
+    return {name:d[0],p:(o&&typeof o.p==='string'&&o.p)?o.p:d[1],b:(o&&typeof o.b==='string')?o.b:d[2]};
+  });
+}
+function find(n){var k=n.toLowerCase(),r=roster();for(var i=0;i<r.length;i++){if(r[i].name.toLowerCase()===k)return r[i];}return null;}
+function scoreOf(name){var c=state.scores[name];return (c&&typeof c.n==='number')?c.n:null;}
+
+function h(tag,attrs){
+  var el=document.createElement(tag),k,ev,i,c;
+  if(attrs){for(k in attrs){
+    if(k==='text')el.textContent=attrs[k];
+    else if(k==='on'){for(ev in attrs.on)el.addEventListener(ev,attrs.on[ev]);}
+    else el.setAttribute(k,attrs[k]);
+  }}
+  for(i=2;i<arguments.length;i++){c=arguments[i];if(c)el.appendChild(c);}
+  return el;
+}
+function clear(name){screen=name;while(root.firstChild)root.removeChild(root.firstChild);window.scrollTo(0,0);}
+function back(){return h('button',{type:'button','class':'ghost',text:'Back to the name screen',on:{click:function(){home();}}});}
+function loading(name,title){clear(name);root.appendChild(h('p',{'class':'eyebrow',text:'One moment'}));root.appendChild(h('h1',{text:title}));root.appendChild(h('p',{'class':'lead',text:'The first load can take up to a minute.'}));}
+function missionBlock(label,text){
+  return h('div',{'class':'mblock'},h('p',{'class':'mlabel',text:label}),h('p',{'class':'mtext',text:text}));
+}
+
+function home(msg){
+  clear('home');
+  var input=h('input',{type:'text',id:'first-name',autocomplete:'off',autocapitalize:'words',maxlength:'20',placeholder:'First name'});
+  var err=h('p',{'class':'err',role:'alert',text:msg||''});
+  var form=h('form',{'class':'file',on:{submit:function(e){
+    e.preventDefault();
+    var name=String(input.value||'').replace(/\s+/g,' ').trim();
+    if(!name){err.textContent='Type your first name to see your mission.';return;}
+    if(!find(name)){err.textContent='That name is not on the agent list. Check the spelling and try again.';return;}
+    loading('mission','Pulling your file');
+    sync().then(function(ok){
+      if(screen!=='mission')return;
+      if(!ok){home(OFFLINE);return;}
+      showMission(find(name));
+    });
+  }}},
+    h('span',{'class':'tab',text:'Eyes only'}),
+    h('label',{'for':'first-name',text:'Agent, what is your first name?'}),
+    input,
+    h('button',{type:'submit','class':'primary',text:'Get my mission'}),
+    err
+  );
+  root.appendChild(h('p',{'class':'eyebrow',text:'Thanksgiving 2026'}));
+  root.appendChild(h('h1',{text:'Secret Missions'}));
+  root.appendChild(h('p',{'class':'lead',text:'Enter your name, read your mission, then hide it. Cathy and Scott must never know.'}));
+  root.appendChild(form);
+  root.appendChild(h('div',{'class':'spacer'}));
+  root.appendChild(h('div',{'class':'row'},
+    h('button',{type:'button','class':'dark',text:'Report my score',on:{click:function(){scoreEntry();}}}),
+    h('button',{type:'button','class':'ghost',text:'Scoreboard',on:{click:function(){board();}}})
+  ));
+  root.appendChild(h('button',{type:'button','class':'gold',text:'Family reveal',on:{click:confirmReveal}}));
+  root.appendChild(h('button',{type:'button','class':'link',text:'Mission master',on:{click:function(){openMaster();}}}));
+}
+
+function showMission(p){
+  clear('mission');
+  root.appendChild(h('p',{'class':'eyebrow',text:'For your eyes only'}));
+  root.appendChild(h('h1',{text:'Agent '+p.name}));
+  root.appendChild(h('div',{'class':'file'},
+    h('span',{'class':'tab',text:'Classified'}),
+    missionBlock('Primary Mission',p.p),
+    p.b?missionBlock('Optional Bonus Mission',p.b):null,
+    h('div',{'class':'rules'},h('p',{text:'If anyone asks what you are up to, deny everything.'}))
+  ));
+  root.appendChild(h('button',{type:'button','class':'primary',text:'Got it. Hide my mission',on:{click:function(){home();}}}));
+}
+
+function confirmReveal(){
+  clear('confirm');
+  root.appendChild(h('p',{'class':'eyebrow',text:'Family reveal'}));
+  root.appendChild(h('h1',{text:'Is everyone in the room?'}));
+  root.appendChild(h('p',{'class':'lead',text:'The next screen lists every agent. Tap a name to show that person\'s mission.'}));
+  root.appendChild(h('div',{'class':'row'},
+    h('button',{type:'button','class':'gold',text:'Show the reveal',on:{click:function(){
+      loading('reveal','Opening the files');
+      sync().then(function(ok){if(screen==='reveal')reveal(ok?'':OFFLINE);});
+    }}}),
+    h('button',{type:'button','class':'ghost',text:'Not yet',on:{click:function(){home();}}})
+  ));
+}
+
+var seen={};
+function reveal(note){
+  clear('reveal');
+  root.appendChild(back());
+  root.appendChild(h('p',{'class':'eyebrow',text:'Declassified'}));
+  root.appendChild(h('h1',{text:'The Family Reveal'}));
+  root.appendChild(h('p',{'class':'lead',text:note||'Tap a name to show the mission. Tap again to hide it.'}));
+  root.appendChild(h('button',{type:'button','class':'dark',text:'See the full scoreboard',on:{click:function(){board();}}}));
+  var grid=h('div',{'class':'grid'});
+  roster().forEach(function(p){
+    var n=scoreOf(p.name);
+    var hint=h('span',{'class':'hint',text:seen[p.name]?'Revealed':'Tap to reveal'});
+    var card=h('button',{type:'button','class':'card','aria-expanded':'false'},
+      h('span',{'class':'who',text:p.name}),
+      h('span',{'class':'cscore',text:n===null?'No score yet':(n+(n===1?' point claimed':' points claimed'))}),
+      hint,
+      h('span',{'class':'what'},
+        h('span',{'class':'mlabel',text:'Primary Mission'}),
+        h('span',{'class':'mtext',text:p.p}),
+        p.b?h('span',{'class':'mlabel',text:'Optional Bonus Mission'}):null,
+        p.b?h('span',{'class':'mtext',text:p.b}):null
+      )
+    );
+    if(seen[p.name])card.classList.add('seen');
+    card.addEventListener('click',function(){
+      var open=card.classList.toggle('open');
+      seen[p.name]=true;
+      card.classList.add('seen');
+      hint.textContent='Revealed';
+      card.setAttribute('aria-expanded',open?'true':'false');
+    });
+    grid.appendChild(card);
+  });
+  root.appendChild(grid);
+}
+
+function scoreEntry(){
+  clear('score');
+  var sel=h('select',{id:'score-who'},h('option',{value:'',text:'Choose your name'}));
+  roster().forEach(function(p){sel.appendChild(h('option',{value:p.name,text:p.name}));});
+  var num=h('input',{type:'number',id:'score-points',inputmode:'numeric',min:'0',max:'99',step:'1',placeholder:'0'});
+  var err=h('p',{'class':'err',role:'alert',text:''});
+  sel.addEventListener('change',function(){var c=scoreOf(sel.value);num.value=c===null?'':c;});
+  root.appendChild(back());
+  root.appendChild(h('p',{'class':'eyebrow',text:'Honor system'}));
+  root.appendChild(h('h1',{text:'Report my score'}));
+  root.appendChild(h('form',{'class':'file',on:{submit:function(e){
+    e.preventDefault();
+    var n=parseInt(num.value,10);
+    if(!sel.value){err.textContent='Choose your name first.';return;}
+    if(isNaN(n)||n<0||n>99){err.textContent='Enter a score from 0 to 99.';return;}
+    state.scores[sel.value]={n:n,at:Date.now()};
+    saveLocal();
+    board('Saving your score.',true);
+    sync().then(function(ok){if(screen==='board')board(ok?'Score saved.':'Your score is saved on this phone but did not reach the server. Open the scoreboard again in a minute.',true);});
+  }}},
+    h('label',{'for':'score-who',text:'Agent'}),sel,
+    h('label',{'for':'score-points',text:'Points I am claiming'}),num,
+    h('button',{type:'submit','class':'primary',text:'Save my score'}),
+    err
+  ));
+}
+
+function board(note,noFetch){
+  clear('board');
+  root.appendChild(back());
+  root.appendChild(h('p',{'class':'eyebrow',text:'Claimed points'}));
+  root.appendChild(h('h1',{text:'Scoreboard'}));
+  if(note)root.appendChild(h('p',{'class':'lead',role:'status',text:note}));
+  var rows=roster().map(function(p){return {name:p.name,n:scoreOf(p.name)};});
+  rows.sort(function(a,b){return (b.n===null?-1:b.n)-(a.n===null?-1:a.n);});
+  var list=h('div',{'class':'file'},h('span',{'class':'tab',text:'Standings'}));
+  rows.forEach(function(r){
+    list.appendChild(h('div',{'class':'srow'},
+      h('span',{'class':'sname',text:r.name}),
+      h('span',{'class':r.n===null?'snone':'spts',text:r.n===null?'No score yet':String(r.n)})
+    ));
+  });
+  root.appendChild(list);
+  root.appendChild(h('div',{'class':'row'},
+    h('button',{type:'button','class':'dark',text:'Report my score',on:{click:function(){scoreEntry();}}}),
+    h('button',{type:'button','class':'ghost',text:'Refresh',on:{click:function(){board();}}})
+  ));
+  if(!noFetch){sync().then(function(ok){if(screen==='board')board(ok?'':OFFLINE,true);});}
+}
+
+function openMaster(){
+  loading('master','Opening the mission files');
+  sync().then(function(ok){if(screen==='master')edit(DEFAULTS[0][0],ok?'':OFFLINE);});
+}
+function edit(name,note){
+  clear('master');
+  var cur=find(name)||roster()[0];
+  var sel=h('select',{id:'edit-who'});
+  roster().forEach(function(p){var o=h('option',{value:p.name,text:p.name});if(p.name===cur.name)o.selected=true;sel.appendChild(o);});
+  sel.addEventListener('change',function(){edit(sel.value);});
+  var pri=h('textarea',{id:'edit-primary',rows:'7'});pri.value=cur.p;
+  var bon=h('textarea',{id:'edit-bonus',rows:'4'});bon.value=cur.b;
+  var msg=h('p',{'class':'err',role:'status',text:note||''});
+  root.appendChild(back());
+  root.appendChild(h('p',{'class':'eyebrow',text:'Mission master only'}));
+  root.appendChild(h('h1',{text:'Write the missions'}));
+  root.appendChild(h('form',{'class':'file',on:{submit:function(e){
+    e.preventDefault();
+    var p=pri.value.trim();
+    if(!p){msg.textContent='The primary mission cannot be empty.';return;}
+    state.missions[cur.name]={p:p,b:bon.value.trim(),at:Date.now()};
+    saveLocal();
+    msg.textContent='Saving the mission for '+cur.name+'.';
+    sync().then(function(ok){
+      if(screen!=='master')return;
+      edit(cur.name,ok?'Saved the mission for '+cur.name+'.':'Saved on this device only. '+OFFLINE);
+    });
+  }}},
+    h('label',{'for':'edit-who',text:'Agent'}),sel,
+    h('label',{'for':'edit-primary',text:'Primary Mission'}),pri,
+    h('label',{'for':'edit-bonus',text:'Optional Bonus Mission'}),bon,
+    h('button',{type:'submit','class':'primary',text:'Save this mission'}),
+    msg
+  ));
+  var copyMsg=h('p',{'class':'lead',role:'status',text:''});
+  root.appendChild(h('button',{type:'button','class':'ghost',text:'Copy all missions',on:{click:function(){
+    var txt=roster().map(function(p){return p.name+'\nPrimary Mission: '+p.p+(p.b?'\nOptional Bonus Mission: '+p.b:'');}).join('\n\n');
+    try{navigator.clipboard.writeText(txt).then(function(){copyMsg.textContent='Copied all 10 missions.';},function(){copyMsg.textContent='Copy was blocked on this device.';});}
+    catch(e){copyMsg.textContent='Copy was blocked on this device.';}
+  }}}));
+  var armed=false;
+  var wipe=h('button',{type:'button','class':'link',text:'Erase all scores',on:{click:function(){
+    if(!armed){armed=true;wipe.textContent='Tap again to erase every score';return;}
+    var now=Date.now();
+    DEFAULTS.forEach(function(d){state.scores[d[0]]={n:null,at:now};});
+    saveLocal();
+    sync().then(function(ok){if(screen==='master')edit(cur.name,ok?'All scores erased.':OFFLINE);});
+  }}});
+  root.appendChild(copyMsg);
+  root.appendChild(wipe);
+}
+
+if(location.hash==='#master')openMaster();
+else if(location.hash==='#score')scoreEntry();
+else if(location.hash==='#scoreboard')board();
+else home();
+})();
+</script></body></html>

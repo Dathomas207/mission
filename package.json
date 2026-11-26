@@ -1,0 +1,15 @@
+{
+  "name": "mission",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Thanksgiving secret missions game",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "ioredis": "^5.4.1"
+  }
+}

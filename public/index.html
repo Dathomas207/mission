@@ -67,7 +67,8 @@ textarea{resize:vertical}
 </style></head><body><div id="root"></div><script>
 (function(){
 'use strict';
-var DEFAULTS=[["Daniel", "Convince Cathy and Scott that you have taken up a ridiculous new hobby, like competitive birdwatching or curling. Get them to ask at least three follow-up questions in front of other family members, and keep a straight face the whole time.", "Get someone to taste two identical drinks and tell you which one they like better."], ["Addison", "Get Cathy and Scott to settle a completely made-up argument about the correct way to load a dishwasher. Bring it up in front of other family members and get each of them to pick a side out loud.", "Convince someone to reload part of the dishwasher \"the right way\" after dinner."], ["Moore", "Get Cathy or Scott to tell the same family story twice by acting like you missed it the first time. The second telling has to happen in front of other family members, ideally at the dinner table.", "Get a different family member to add their own version of that story."], ["Adelle", "Get Cathy and Scott to give you step-by-step advice on a dish you have no plan to ever make. Take notes in front of them and ask at least two follow-up questions so it sounds like a real plan.", "Get someone to smell a spice from the cabinet and guess what it is."], ["Pete", "Start a fabricated trivia dispute, such as whether a sweet potato is really a potato, and get Cathy and Scott to take opposite sides. Do it in front of other family members and make it sound like you truly need an answer.", "Get someone to look it up on their phone and read the answer out loud."], ["Hayes", "Get Cathy and Scott to help you choose between two ridiculous names for a pet you do not have and are not getting. Bring it up in front of other family members and get a firm vote from each of them.", "Get someone to suggest a third name."], ["Dale", "Get Cathy and Scott to weigh in on a fabricated plan to deep-fry next year's turkey in the driveway. Bring it up in front of other family members, ideally at the dinner table, and get a clear verdict from each of them.", "Get someone to volunteer to help you do it."], ["Cooper", "Get Cathy and Scott to explain the rules of a card game or board game you already know well. Ask at least three very basic questions and act like it is all new to you.", "Convince someone to play one round with you, then lose on purpose."], ["Sarah", "Get Cathy and Scott to each describe the best Thanksgiving they remember, then get them to disagree about which year it was. It has to happen in front of other family members.", "Get someone to pull up an old photo as proof."], ["Martha", "Convince Cathy and Scott that you are seriously planning a ridiculous themed holiday card this year. Get costume or pose suggestions from both of them in front of other family members.", "Get someone to pose for a test photo."]];
+var DEFAULTS=[["Martha", "Nearly every time someone gets up from the dinner table, casually tell them, \u201cDon\u2019t sleep on the carrots.\u201d Find additional opportunities to rave about the carrots as though you\u2019re genuinely obsessed with them.", "Convince two people to switch seats in the middle of dinner. Come up with a seemingly legitimate reason for the switch."], ["Daniel", "Tell the family that you recently hired a witch on Etsy to improve some aspect of your life. Bring it up at the dinner table, maintain complete sincerity and be prepared to answer follow-up questions.", "Casually call Martha \u201cMommy\u201d at least three times in front of other family members."], ["Cooper", "Ask when Wells is going down for her nap on three separate occasions, sounding increasingly eager for nap time. Once she\u2019s asleep, casually comment on how nice it is to finally have some peace and quiet.", "Tell Dad you\u2019re considering becoming a fan of one of his least favorite sports teams. Come up with a legitimate-sounding reason and seriously defend your decision."], ["Sarah", "During appetizers, casually offer coasters to at least four different people holding drinks. Find natural opportunities to do this and make sure Cathy and Scott witness a few of these interactions.", "Ask Cathy if she\u2019d be interested in filming a joint Instagram video with you about Christmas decorating for your interior design account. Act genuinely excited about the collaboration and discuss what the video could include."], ["Addison", "Ask Moore\u2019s permission to do something completely mundane on three separate occasions, such as getting seconds or having dessert. Make sure Mom and Dad overhear.", "Get Moore to feed you a bite of food at least twice in front of everyone at the dinner table. Act completely natural."], ["Moore", "Naturally work three dad jokes into conversation without announcing that you\u2019re telling a joke. At least one must be in front of everyone at the dinner table.", "Ask someone if they\u2019d like to feel your calf muscle after all your marathon training. Act genuinely impressed by how muscular your calves have gotten."], ["Adelle", "Change your hairstyle at least four times throughout Thanksgiving. Casually rejoin the group each time as though nothing has changed.", "Incorporate at least two items of Mom\u2019s clothing or accessories into your outfit throughout the day without drawing attention to them or explaining why."], ["Pete", "Start a sentence with \u201cAs a twin\u2026\u201d at least three times, followed by an opinion or observation that has absolutely nothing to do with being a twin. At least one must be in front of everyone at the dinner table.", "Suggest an unconventional role Wells could have at your wedding. Make it sound like a genuine suggestion and get Cathy and Scott to weigh in."], ["Hayes", "Make up a bizarre wedding tradition and convince Adelle that it\u2019s legitimate and something she should consider incorporating into her wedding. Bring it up in front of everyone at the dinner table. Even better if you get Mom and Dad weighing in.", "Get Dad to give you cooking advice on three separate occasions. Act as though you genuinely value his culinary expertise."], ["Dale", "Get Cathy and Scott to weigh in on a completely fabricated, ridiculous household disagreement that you and Hayes are supposedly having about your new place in Boston. Bring it up in front of everyone and make it sound genuine.", "Convince someone to help you measure a random piece of furniture because you\u2019re supposedly considering buying something similar for your new place."]];
+var BAKED=1795716964619;
 var LS='thanksgiving-missions-v3';
 var OFFLINE='Could not reach the game server. Check your connection and try again.';
 var root=document.getElementById('root');
@@ -99,7 +100,8 @@ var ready=sync();
 function roster(){
   return DEFAULTS.map(function(d){
     var o=state.missions[d[0]];
-    return {name:d[0],p:(o&&typeof o.p==='string'&&o.p)?o.p:d[1],b:(o&&typeof o.b==='string')?o.b:d[2]};
+    var use=o&&(+o.at||0)>BAKED&&typeof o.p==='string'&&o.p;
+    return {name:d[0],p:use?o.p:d[1],b:(use&&typeof o.b==='string')?o.b:d[2]};
   });
 }
 function find(n){var k=n.toLowerCase(),r=roster();for(var i=0;i<r.length;i++){if(r[i].name.toLowerCase()===k)return r[i];}return null;}
@@ -118,6 +120,16 @@ function h(tag,attrs){
 function clear(name){screen=name;while(root.firstChild)root.removeChild(root.firstChild);window.scrollTo(0,0);}
 function back(){return h('button',{type:'button','class':'ghost',text:'Back to the name screen',on:{click:function(){home();}}});}
 function loading(name,title){clear(name);root.appendChild(h('p',{'class':'eyebrow',text:'One moment'}));root.appendChild(h('h1',{text:title}));root.appendChild(h('p',{'class':'lead',text:'The first load can take up to a minute.'}));}
+function scoring(){
+  return h('div',{'class':'mblock'},
+    h('p',{'class':'mlabel',text:'Scoring'}),
+    h('p',{text:'2 points: Primary mission completed'}),
+    h('p',{text:'2 more points: Primary completed and not correctly guessed'}),
+    h('p',{text:'1 point: Bonus mission completed'}),
+    h('p',{text:'1 more point: Bonus completed and not correctly guessed'}),
+    h('p',{text:'Maximum of 6 points per person.'})
+  );
+}
 function missionBlock(label,text){
   return h('div',{'class':'mblock'},h('p',{'class':'mlabel',text:label}),h('p',{'class':'mtext',text:text}));
 }
@@ -165,7 +177,7 @@ function showMission(p){
     h('span',{'class':'tab',text:'Classified'}),
     missionBlock('Primary Mission',p.p),
     p.b?missionBlock('Optional Bonus Mission',p.b):null,
-    h('div',{'class':'rules'},h('p',{text:'If anyone asks what you are up to, deny everything.'}))
+    h('div',{'class':'rules'},scoring(),h('p',{text:'If anyone asks what you are up to, deny everything.'}))
   ));
   root.appendChild(h('button',{type:'button','class':'primary',text:'Got it. Hide my mission',on:{click:function(){home();}}}));
 }
@@ -224,7 +236,7 @@ function scoreEntry(){
   clear('score');
   var sel=h('select',{id:'score-who'},h('option',{value:'',text:'Choose your name'}));
   roster().forEach(function(p){sel.appendChild(h('option',{value:p.name,text:p.name}));});
-  var num=h('input',{type:'number',id:'score-points',inputmode:'numeric',min:'0',max:'99',step:'1',placeholder:'0'});
+  var num=h('input',{type:'number',id:'score-points',inputmode:'numeric',min:'0',max:'6',step:'1',placeholder:'0'});
   var err=h('p',{'class':'err',role:'alert',text:''});
   sel.addEventListener('change',function(){var c=scoreOf(sel.value);num.value=c===null?'':c;});
   root.appendChild(back());
@@ -234,7 +246,7 @@ function scoreEntry(){
     e.preventDefault();
     var n=parseInt(num.value,10);
     if(!sel.value){err.textContent='Choose your name first.';return;}
-    if(isNaN(n)||n<0||n>99){err.textContent='Enter a score from 0 to 99.';return;}
+    if(isNaN(n)||n<0||n>6){err.textContent='Enter a score from 0 to 6.';return;}
     state.scores[sel.value]={n:n,at:Date.now()};
     saveLocal();
     board('Saving your score.',true);
@@ -243,7 +255,8 @@ function scoreEntry(){
     h('label',{'for':'score-who',text:'Agent'}),sel,
     h('label',{'for':'score-points',text:'Points I am claiming'}),num,
     h('button',{type:'submit','class':'primary',text:'Save my score'}),
-    err
+    err,
+    h('div',{'class':'rules'},scoring())
   ));
 }
 

@@ -2,7 +2,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const ROSTER = ["Daniel", "Addison", "Moore", "Adelle", "Pete", "Hayes", "Dale", "Cooper", "Sarah", "Martha"];
+const ROSTER = ["Martha", "Daniel", "Cooper", "Sarah", "Addison", "Moore", "Adelle", "Pete", "Hayes", "Dale"];
 const KEY = 'mission:state';
 const PAGE = fs.readFileSync(path.join(__dirname, 'public', 'index.html'));
 

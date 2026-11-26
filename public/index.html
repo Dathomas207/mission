@@ -322,6 +322,16 @@ function edit(name,note){
   root.appendChild(wipe);
 }
 
+var tick=0;
+setInterval(function(){
+  if(document.hidden)return;
+  tick++;
+  if(screen==='board'){
+    var before=JSON.stringify(state.scores);
+    sync().then(function(ok){if(ok&&screen==='board'&&JSON.stringify(state.scores)!==before)board('',true);});
+  }else if(tick%12===0){fetch('/healthz').catch(function(){});}
+},20000);
+
 if(location.hash==='#master')openMaster();
 else if(location.hash==='#score')scoreEntry();
 else if(location.hash==='#scoreboard')board();
